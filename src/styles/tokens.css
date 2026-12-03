@@ -10,6 +10,15 @@
   --accent: #285243;
   --accent-deep: #193b2f;
   --accent-tint: #dde5d8;
+  /* Warm counterweight to the green. Decoration and small highlights only. */
+  --spark: #b54a26;
+  --spark-tint: #f1dccf;
+  /* The inverted panel (contact block). */
+  --panel: #193b2f;
+  --panel-ink: #f4f2ea;
+  --panel-muted: #b7cbbd;
+  --panel-rule: #3d5d50;
+  --grain: .055;
   /* Compatibility aliases for the archived essays and project templates. */
   --cobalt: var(--accent);
   --cobalt-deep: var(--accent-deep);
@@ -57,6 +66,13 @@
   --accent: #a4cfb5;
   --accent-deep: #c5e7d0;
   --accent-tint: #2d4034;
+  --spark: #f0a07a;
+  --spark-tint: #4a3226;
+  --panel: #223128;
+  --panel-ink: #ecece3;
+  --panel-muted: #b0b9b0;
+  --panel-rule: #465248;
+  --grain: .09;
   --syntax-string: #b7d59b;
 }
 @media (prefers-color-scheme: dark) {
@@ -70,6 +86,13 @@
   --accent: #a4cfb5;
   --accent-deep: #c5e7d0;
   --accent-tint: #2d4034;
+  --spark: #f0a07a;
+  --spark-tint: #4a3226;
+  --panel: #223128;
+  --panel-ink: #ecece3;
+  --panel-muted: #b0b9b0;
+  --panel-rule: #465248;
+  --grain: .09;
   --syntax-string: #b7d59b;
   }
 }

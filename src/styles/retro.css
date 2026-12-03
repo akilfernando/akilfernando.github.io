@@ -2,6 +2,7 @@
 html[data-retro="on"] {
   color-scheme: dark;
   --paper: #08082d; --paper-panel: #171746; --ink: #ffffb3; --ink-muted: #c7e6bf;
+  --spark: #ff7cf0; --spark-tint: #3d1d4d; --panel: #171746; --panel-ink: #ffffb3; --panel-muted: #c7e6bf; --panel-rule: #7777a5;
   --rule: #7777a5; --accent: #7cffff; --accent-deep: #ffff80; --accent-tint: #24245b;
   --cobalt: var(--accent); --cobalt-deep: var(--accent-deep); --cobalt-tint: var(--accent-tint);
   --font-display: "Trebuchet MS", "Comic Sans MS", sans-serif;
@@ -33,6 +34,11 @@ html[data-retro="on"] button:active, html[data-retro="on"] .filter[aria-pressed=
 html[data-retro="on"] .text-link { border: 2px outset #aaaac1; padding: 8px 12px; }
 html[data-retro="on"] .research-diagram { border: 2px inset #aaaac1; padding: 12px; }
 html[data-retro="on"] .retro-only { display: block; }
+html[data-retro="on"] body::after { display: none; }
+html[data-retro="on"] .text-link:hover { color: #08082d; }
+html[data-retro="on"] .contact-panel, html[data-retro="on"] .work-card { border: 3px ridge #aaaac1; }
+html[data-retro="on"] .hero-ridge path.fill { fill: #08081b; }
+html[data-retro="on"] .plate { border: 2px inset #aaaac1; }
 html[data-retro="on"] .retro-welcome { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #18183c; border: 2px outset #aaaac1; margin-top: 12px; padding-block: 10px; font-family: var(--font-mono); font-size: .8rem; }
 html[data-retro="on"] .retro-welcome button { min-height: 36px; padding: 4px 10px; font-size: .75rem; }
 html[data-retro="on"] .footer { margin-block: 12px 24px; }

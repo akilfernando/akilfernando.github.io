@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-base); line-height: var(--leading-body); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body { background: var(--paper) radial-gradient(60rem 34rem at 0% -8rem, color-mix(in srgb, var(--accent-tint) 55%, transparent), transparent 75%) no-repeat; color: var(--ink); font-family: var(--font-body); font-size: var(--fs-base); line-height: var(--leading-body); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: .24em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent); }
@@ -16,13 +16,14 @@ main.shell { padding-block: 4.5rem 7rem; min-height: 65vh; }
 .skip-link { position: absolute; top: -6rem; left: 1rem; z-index: 10; background: var(--ink); color: var(--paper); padding: .6rem 1rem; }
 .skip-link:focus { top: 1rem; color: var(--paper); }
 .eyebrow, .overline { font-family: var(--font-mono); font-size: .75rem; font-weight: 400; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.wayrule { height: 1px; width: 40px; background: var(--accent); margin-top: 12px; }
+.wayrule { height: 2px; width: 40px; background: var(--spark); margin-top: 12px; }
 .display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 400; line-height: 1.04; letter-spacing: -.045em; }
-.page-intro { padding-block: 1rem 3.5rem; border-bottom: 1px solid var(--rule); }
+.display em { font-style: italic; color: var(--accent); letter-spacing: -.035em; }
+.page-intro { padding-block: 1rem 3.5rem; border-bottom: 1px solid var(--ink); }
 .page-intro h1 { font-size: clamp(3.25rem, 7vw, 6rem); max-width: 15ch; margin-top: 1.3rem; }
 .page-intro .intro-copy { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--ink-muted); max-width: 56ch; margin-top: 1.75rem; line-height: 1.65; }
-.text-link { display: inline-flex; align-items: center; gap: 1rem; color: var(--accent); font-size: .875rem; font-weight: 500; text-decoration: none; min-height: 44px; padding: .625rem 1rem .625rem .75rem; border-bottom: 1px solid var(--accent); }
-.text-link:hover { background: var(--accent-tint); color: var(--accent-deep); }
+.text-link { display: inline-flex; align-items: center; gap: 1rem; color: var(--accent); font-size: .875rem; font-weight: 500; text-decoration: none; min-height: 44px; padding: .625rem 1rem .625rem .75rem; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% 1px; transition: background-size .28s cubic-bezier(.2, .7, .2, 1), color .2s ease; }
+.text-link:hover, .text-link:focus-visible { background-size: 100% 100%; color: var(--paper); }
 .text-link::after { flex-shrink: 0; transition: transform .18s ease; }
 .text-link:hover::after { transform: translateX(3px); }
 .text-link::after { content: "→"; font-weight: 400; }
@@ -38,6 +39,23 @@ main.shell { padding-block: 4.5rem 7rem; min-height: 65vh; }
 .section-title + .body-copy, .section-title + p { margin-top: 1.5rem; }
 .section-grid .text-link { margin-top: 1.5rem; }
 .retro-only { display: none; }
+/* Small mono tag chips, shared by the blog, writing, and log pages. */
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { font-family: var(--font-mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); border: 1px solid var(--rule); padding: 3px 9px; }
+/* Any card whose plate should react when the card is hovered. */
+.plate-hover:hover .plate, .plate-hover:focus-visible .plate { --plate-bg: var(--accent-tint); border-color: var(--accent); }
+.plate-hover:hover .plate svg, .plate-hover:focus-visible .plate svg { transform: scale(1.045); }
+/* Paper grain over everything. Purely decorative, never intercepts input. */
+body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: var(--grain); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Section numerals and other small counters. */
+.numeral { font-family: var(--font-mono); font-size: .7rem; color: var(--spark); letter-spacing: .06em; }
+/* Motion. Load-in for the hero; scroll reveals are handled by PageMotion. */
+@keyframes rise-in { from { opacity: 0; transform: translateY(1.1rem); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .rise { animation: rise-in .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--step, 0) * 90ms); }
+}
 pre { max-width: 100%; overflow-x: auto; }
 :root { --astro-code-color-text: var(--ink); --astro-code-color-background: var(--paper-panel); --astro-code-token-comment: var(--ink-muted); --astro-code-token-keyword: var(--accent); --astro-code-token-string: var(--syntax-string); --astro-code-token-string-expression: var(--syntax-string); --astro-code-token-constant: var(--accent-deep); --astro-code-token-number: var(--accent-deep); --astro-code-token-function: var(--ink); --astro-code-token-punctuation: var(--ink-muted); --astro-code-token-parameter: var(--ink); --astro-code-token-link: var(--accent); }
 @media (max-width: 700px) { main.shell { padding-block: 2.5rem 4rem; } .section-grid { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 2.5rem; } .page-intro { padding-bottom: 2.5rem; } }
@@ -45,7 +63,7 @@ pre { max-width: 100%; overflow-x: auto; }
 
 /* Small interactive details keep the editorial layout responsive to input. */
 section[id], h1[id] { scroll-margin-top: 2rem; }
-.text-link { transition: background-color .2s, color .2s; }
+.text-link { transition: background-size .28s cubic-bezier(.2, .7, .2, 1), color .2s; }
 .project-list .project { transition: background-color .25s; }
 .project-list .project:hover { background: var(--accent-tint); }
 .path-link { transition: background-color .25s, padding-inline .25s; }

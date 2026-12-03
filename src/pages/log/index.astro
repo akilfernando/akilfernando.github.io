@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Stars from '../../components/Stars.astro';
 import { getCollection } from 'astro:content';
+import Plate from '../../components/Plate.astro';
+import { logMotif } from '../../utils/plate.mjs';
 
 const entries = await getCollection('library', ({ data }) => !data.draft);
 
@@ -42,10 +44,7 @@ const presentTypes = new Set(entries.map((e) => e.data.type));
 const presentStatuses = new Set(entries.map((e) => e.data.status));
 ---
 <BaseLayout title="Log" description="A backlog and reviews of games, films, shows, and books.">
-  <p class="eyebrow">Log</p>
-  <div class="wayrule"></div>
-  <h1 class="display h1">Backlog and reviews.</h1>
-  <p class="intro">What I’m reading, watching, and playing, along with my reviews and what I’d like to try next. Ratings are out of five.</p>
+  <header class="page-intro"><p class="eyebrow">Log / Reading &amp; playing</p><h1 class="display">Backlog<br /><em>and reviews.</em></h1><p class="intro-copy">What I’m reading, watching, and playing, along with my reviews and what I’d like to try next. Ratings are out of five.</p></header>
 
   {entries.length === 0 ? (
     <p class="empty">Nothing logged yet.</p>
@@ -66,9 +65,11 @@ const presentStatuses = new Set(entries.map((e) => e.data.status));
 
       <ul class="list" id="log-list">
         {entriesSorted.map((e) => (
-          <li class="row" data-type={e.data.type} data-status={e.data.status}>
+          <li class="row" data-reveal data-type={e.data.type} data-status={e.data.status}>
+            <a class="poster plate-hover" href={`/log/${e.slug}/`} tabindex="-1" aria-hidden="true">
+              <Plate seed={e.slug} kind={logMotif[e.data.type]} width={240} height={320} label={typeLabel[e.data.type]} />
+            </a>
             <div class="meta">
-              <span class="badge" data-type={e.data.type}>{typeLabel[e.data.type]}</span>
               <span class="status" data-status={e.data.status}>{statusLabel(e.data.type, e.data.status)}</span>
               {e.data.favorite && <span class="fav" title="Favourite">&#9829;</span>}
             </div>
@@ -125,36 +126,35 @@ const presentStatuses = new Set(entries.map((e) => e.data.status));
 </script>
 
 <style>
-  .h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); margin-top: var(--space-1); }
-  .intro { font-size: 1.0625rem; color: var(--ink-muted); line-height: 1.6; max-width: 60ch; margin-top: var(--space-2); }
   .empty { margin-top: var(--space-4); color: var(--ink-muted); }
   code { font-family: var(--font-mono); font-size: 0.85em; }
 
-  .filters { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
+  .filters { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .frow { display: flex; flex-wrap: wrap; gap: var(--space-1); }
   .chip {
     font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase;
     color: var(--ink-muted); background: transparent; border: 1px solid var(--rule); border-radius: 0;
-    padding: 7px 13px; cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease;
+    padding: 7px 13px; min-height: 36px; cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease;
   }
   .chip:hover { color: var(--ink); border-color: var(--ink-muted); }
-  .chip[aria-pressed='true'] { color: var(--paper); background: var(--cobalt); border-color: var(--cobalt); }
+  .chip[aria-pressed='true'] { color: var(--paper); background: var(--accent); border-color: var(--accent); }
 
-  .list { list-style: none; padding: 0; margin-top: var(--space-4); border-top: 1px solid var(--ink); }
-  .row { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
-  .meta { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
-  .badge { color: var(--cobalt); }
+  .list { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3rem 2rem; }
+  .poster { display: block; }
+  .meta { display: flex; align-items: center; gap: 8px; margin-top: 1rem; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .status { color: var(--ink-muted); }
-  .status[data-status='active'] { color: var(--ink); }
-  .fav { color: var(--cobalt); margin-left: auto; font-size: 0.85rem; }
-  .t { font-size: 1.4rem; margin-top: 6px; line-height: 1.15; }
+  .status[data-status='active'] { color: var(--accent); }
+  .fav { color: var(--spark); margin-left: auto; font-size: 0.85rem; }
+  .t { font-size: 1.45rem; margin-top: 6px; line-height: 1.12; }
   .t a { color: inherit; text-decoration: none; }
-  .t a:hover { color: var(--cobalt); }
-  .sub { font-size: 0.85rem; color: var(--ink-muted); margin-top: 2px; display: flex; gap: 7px; flex-wrap: wrap; }
+  .t a:hover, .row:hover .t a { color: var(--accent); }
+  .sub { font-size: 0.8125rem; color: var(--ink-muted); margin-top: 4px; display: flex; gap: 7px; flex-wrap: wrap; }
   .dot { color: var(--rule); }
-  .rate { display: flex; align-items: center; gap: var(--space-2); margin-top: 9px; }
-  .unrated { font-family: var(--font-mono); font-size: 0.7rem; color: var(--rule); text-transform: uppercase; letter-spacing: 0.08em; }
-  .rev { font-family: var(--font-mono); font-size: 0.72rem; color: var(--cobalt); text-decoration: none; letter-spacing: 0.04em; }
+  .rate { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem var(--space-2); margin-top: 10px; }
+  .unrated { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .rev { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); text-decoration: none; letter-spacing: 0.04em; }
   .rev:hover { text-decoration: underline; text-underline-offset: 3px; }
   .noresults { margin-top: var(--space-4); color: var(--ink-muted); font-size: 0.9rem; }
+  @media (max-width: 1000px) { .list { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 700px) { .list { grid-template-columns: repeat(2, 1fr); gap: 2.25rem 1.25rem; } .t { font-size: 1.2rem; } }
 </style>

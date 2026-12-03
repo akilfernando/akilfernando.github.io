@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import Plate from '../../components/Plate.astro';
 import type { CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -27,6 +28,7 @@ const fmt = (d: Date) =>
 
   <p class="eyebrow">Writing</p>
   <div class="wayrule"></div>
+  <div class="banner rise"><Plate seed={piece.slug} kind="contour" width={1200} height={230} /></div>
 
   <article class="article" data-slug={piece.slug}>
     <p class="meta">
@@ -1164,13 +1166,15 @@ const fmt = (d: Date) =>
   }
 
   .article { max-width: var(--measure); }
+  .banner { margin-block: var(--space-3) var(--space-4); }
+  @media (max-width: 700px) { .banner :global(.plate) { aspect-ratio: 16 / 7 !important; } }
   .meta { display: flex; align-items: baseline; gap: 10px; margin-top: var(--space-2); }
   .date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-muted); }
   .status {
     font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.1em;
     text-transform: uppercase; color: var(--cobalt); border: 1px solid var(--rule); padding: 2px 7px;
   }
-  .title { font-size: clamp(2rem, 5vw, 3rem); margin-top: 6px; }
+  .title { font-size: clamp(2.4rem, 6vw, 4rem); margin-top: 10px; }
   .tags { list-style: none; padding: 0; margin-top: var(--space-2); display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li {
     font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em;

@@ -1,0 +1,60 @@
+---
+// A decorative line-art plate, drawn at build time from a seed (usually the slug).
+// Each project category has its own motif. Colors come from tokens, so the plate
+// follows light, dark, and retro mode without extra rules.
+import { rng, ridge, rings, blocks, graph, contour } from '../utils/plate.mjs';
+// kind is either a motif name or a project category that maps to one.
+interface Props { seed: string; kind: string; width?: number; height?: number; label?: string; }
+const { seed, kind, width = 400, height = 250, label } = Astro.props;
+const r = rng(seed);
+const w = width, h = height;
+const categoryMotif: Record<string, string> = { game: 'ridge', security: 'rings', software: 'blocks', academic: 'graph' };
+const motif = categoryMotif[kind] ?? kind;
+const art: any = motif === 'ridge' ? ridge(r, w, h) : motif === 'rings' ? rings(r, w, h) : motif === 'blocks' ? blocks(r, w, h) : motif === 'contour' ? contour(r, w, h) : graph(r, w, h);
+---
+<div class="plate" data-motif={motif} style={`aspect-ratio:${w}/${h}`}>
+  <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    {motif === 'ridge' && <>
+      <circle class="spark" cx={art.sun.x} cy={art.sun.y} r={art.sun.r} />
+      {art.lines.map((l: any) => <><path class="hill-fill" d={`${l.d}V${h + 20}H-20Z`} /><path class="line" d={l.d} stroke-opacity={l.o} /></>)}
+    </>}
+    {motif === 'rings' && <g fill="none">
+      {art.ticks.map((a: number) => <path class="hair" d={`M${art.cx} ${art.cy - 6}V${art.cy - 600}`} transform={`rotate(${a} ${art.cx} ${art.cy})`} />)}
+      {art.rings.map((g: any) => <circle class={g.kind} cx={art.cx} cy={art.cy} r={g.r} stroke-dasharray={g.dash} transform={`rotate(${g.rot} ${art.cx} ${art.cy})`} />)}
+      <circle class="spark" cx={art.dot.x} cy={art.dot.y} r="6" />
+    </g>}
+    {motif === 'blocks' && art.cells.map((c: any) => <g transform={`translate(${c.x} ${c.y}) rotate(${c.rot} ${art.size / 2} ${art.size / 2})`}>
+      {c.kind === 'quarter' && <path class="solid" d={`M0 0H${art.size}A${art.size} ${art.size} 0 0 1 0 ${art.size}Z`} />}
+      {c.kind === 'arcs' && <path class="line" d={`M${art.size} 0A${art.size} ${art.size} 0 0 1 0 ${art.size}M${art.size * 0.66} 0A${art.size * 0.66} ${art.size * 0.66} 0 0 1 0 ${art.size * 0.66}M${art.size * 0.33} 0A${art.size * 0.33} ${art.size * 0.33} 0 0 1 0 ${art.size * 0.33}`} />}
+      {c.kind === 'square' && <rect class="solid" x={art.size * 0.25} y={art.size * 0.25} width={art.size * 0.5} height={art.size * 0.5} />}
+      {c.kind === 'frame' && <rect class="line" x={art.size * 0.18} y={art.size * 0.18} width={art.size * 0.64} height={art.size * 0.64} />}
+      {c.kind === 'hatch' && <path class="line" d={[0.2, 0.4, 0.6, 0.8].map(t => `M${art.size * t} 0V${art.size}`).join('')} />}
+      {c.kind === 'disc' && <circle class="line" cx={art.size / 2} cy={art.size / 2} r={art.size * 0.3} />}
+      {c.kind === 'spark' && <circle class="spark" cx={art.size / 2} cy={art.size / 2} r={art.size * 0.3} />}
+    </g>)}
+    {motif === 'graph' && <>
+      {art.edges.map((e: any) => <path class="line" d={`M${e.a.x} ${e.a.y}L${e.b.x} ${e.b.y}`} stroke-dasharray={e.dashed ? '3 4' : undefined} />)}
+      {art.nodes.map((n: any, i: number) => n.square
+        ? <rect class={i === art.hub ? 'spark' : n.solid ? 'solid' : 'node'} x={n.x - n.r} y={n.y - n.r} width={n.r * 2} height={n.r * 2} />
+        : <circle class={i === art.hub ? 'spark' : n.solid ? 'solid' : 'node'} cx={n.x} cy={n.y} r={n.r} />)}
+    </>}
+    {motif === 'contour' && art.groups.map((g: any, i: number) => <>
+      {g.rings.map((d: string) => <path class="node" d={d} />)}
+      <circle class={i === art.dot ? 'spark' : 'solid'} cx={g.cx} cy={g.cy} r={i === art.dot ? 7 : 3} />
+    </>)}
+  </svg>
+  {label && <span class="plate-label" aria-hidden="true">{label}</span>}
+</div>
+<style>
+  .plate { --plate-bg: var(--paper-panel); position: relative; overflow: hidden; color: var(--accent); background-color: var(--plate-bg); transition: background-color .3s ease, border-color .3s ease; background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.4px); background-size: 14px 14px; border: 1px solid var(--rule); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .hill-fill { fill: var(--plate-bg); transition: fill .3s ease; }
+  .line, .plain, .dashed, .arc, .hair { fill: none; stroke: currentColor; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+  .plain { stroke-opacity: .55; }
+  .hair { stroke-opacity: .16; }
+  .arc { stroke-width: 5; stroke-opacity: 1; }
+  .solid { fill: currentColor; }
+  .node { fill: var(--plate-bg); stroke: currentColor; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+  .spark { fill: var(--spark); stroke: none; }
+  .plate-label { position: absolute; left: .7rem; bottom: .55rem; font-family: var(--font-mono); font-size: .625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); background: var(--plate-bg); padding: .1rem .4rem; transition: background-color .3s ease; }
+</style>

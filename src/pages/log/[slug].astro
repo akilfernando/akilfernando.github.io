@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Stars from '../../components/Stars.astro';
 import { getCollection } from 'astro:content';
+import Plate from '../../components/Plate.astro';
+import { logMotif } from '../../utils/plate.mjs';
 import type { CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -28,6 +30,9 @@ const hasReview = entry.body.trim().length > 0;
   <p class="eyebrow">Log</p>
   <div class="wayrule"></div>
   <article class="article">
+    <header class="head rise">
+    <div class="poster"><Plate seed={entry.slug} kind={logMotif[d.type]} width={240} height={320} /></div>
+    <div>
     <div class="meta">
       <span class="badge">{typeLabel[d.type]}</span>
       <span class="status" data-status={d.status}>{statusLabel(d.type, d.status)}</span>
@@ -51,6 +56,9 @@ const hasReview = entry.body.trim().length > 0;
       </ul>
     )}
 
+    </div>
+    </header>
+
     {hasReview ? (
       <div class="prose"><Content /></div>
     ) : (
@@ -63,12 +71,15 @@ const hasReview = entry.body.trim().length > 0;
 
 <style>
   .article { max-width: var(--measure); }
+  .head { display: grid; grid-template-columns: 11rem 1fr; gap: 2.5rem; align-items: end; margin-top: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule); }
+  .head .meta { margin-top: 0; }
+  @media (max-width: 560px) { .head { grid-template-columns: 1fr; gap: 1.5rem; } .poster { max-width: 9rem; } }
   .meta { display: flex; align-items: center; gap: 10px; margin-top: var(--space-2); font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .badge { color: var(--cobalt); }
   .status { color: var(--ink-muted); }
   .status[data-status='active'] { color: var(--ink); }
-  .fav { color: var(--cobalt); }
-  .title { font-size: clamp(2rem, 5vw, 3rem); margin-top: 6px; }
+  .fav { color: var(--spark); }
+  .title { font-size: clamp(2.2rem, 5vw, 3.5rem); margin-top: 8px; }
   .sub { font-size: 0.9rem; color: var(--ink-muted); margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
   .dot { color: var(--rule); }
   .rating { margin-top: var(--space-3); display: flex; align-items: center; gap: 10px; }

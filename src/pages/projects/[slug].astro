@@ -2,6 +2,7 @@
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import Plate from '../../components/Plate.astro';
 import type { CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -23,6 +24,7 @@ const categoryLabels: Record<string, string> = {
 <BaseLayout title={project.data.title} description={project.data.blurb}>
   <p class="eyebrow">Projects</p>
   <div class="wayrule"></div>
+  <div class="banner rise"><Plate seed={project.slug} kind={project.data.category} width={1200} height={230} /></div>
   <article class="article">
     <div class="meta">
       <span class="year">{project.data.year}</span>
@@ -60,6 +62,8 @@ const categoryLabels: Record<string, string> = {
 <style>
   .detail-preview { margin-block: 2.5rem; }
   .article { max-width: var(--measure); }
+  .banner { margin-block: var(--space-3) var(--space-4); }
+  @media (max-width: 700px) { .banner :global(.plate) { aspect-ratio: 16 / 7 !important; } }
   .meta {
     font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-muted);
     display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: var(--space-2);
@@ -69,7 +73,7 @@ const categoryLabels: Record<string, string> = {
     margin-left: auto; font-size: 0.625rem; letter-spacing: 0.1em;
     text-transform: uppercase; color: var(--cobalt);
   }
-  .title { font-size: clamp(2rem, 5vw, 3rem); margin-top: 6px; }
+  .title { font-size: clamp(2.4rem, 6vw, 4rem); margin-top: 10px; }
   .blurb { font-size: 1.0625rem; color: var(--ink-muted); line-height: 1.6; margin-top: var(--space-2); max-width: 60ch; }
   .stack {
     list-style: none; padding: 0; margin-top: var(--space-3);

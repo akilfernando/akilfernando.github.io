@@ -31,7 +31,7 @@ const isRot = kind === 'rot-engine';
         <div class="flag"></div>
       </div></div>
     </div>
-    <div class="play-bar"><button type="button" data-rot-play aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="when-edit">Play</span><span class="when-play">Stop</span></button><p aria-hidden="true"><span class="when-edit">A small scene in edit mode. Scroll to orbit it.</span><span class="when-play">Coins spin, the ferry runs, the runner jumps.</span></p></div>
+    <div class="play-bar"><button type="button" data-rot-play aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="when-edit">Play</span><span class="when-play">Stop</span></button></div>
   </>}
 </figure>
 <script>
@@ -101,7 +101,6 @@ const isRot = kind === 'rot-engine';
 .play-bar button:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
 [data-playing] .play-bar button { background: var(--spark); border-color: var(--spark); }
 .play-icon { width: 0; height: 0; border-left: .65em solid currentColor; border-block: .42em solid transparent; }[data-playing] .play-icon { width: .7em; height: .7em; border: 0; background: currentColor; }
-.play-bar p { font: .65rem/1.6 var(--font-mono); color: var(--ink-muted); }
 .brand-mark { width: 16px; height: 16px; object-fit: contain; }
 @media(max-width:600px) { .document-desk { padding: 1.5rem; gap: .75rem; min-height: 350px; }.document-sheet { padding: 1.3rem; }.document-rail { width: 24px; }.tool-buttons { width: 100%; }.tool-buttons button { flex: 1; }.scene-desk { height: 350px; }.window-bar { gap: .7rem; padding: .9rem; } }
 </style>

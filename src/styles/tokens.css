@@ -54,6 +54,9 @@
   --content-max: 1264px;
   --measure: 68ch;
   --radius: 0;
+  /* One easing and one duration for every hover and reveal. */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: .45s;
 }
 
 :root[data-theme="dark"]:not([data-retro="on"]) {

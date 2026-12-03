@@ -24,23 +24,27 @@ const categoryLabels: Record<string, string> = {
 <BaseLayout title={project.data.title} description={project.data.blurb}>
   <p class="eyebrow">Projects</p>
   <div class="wayrule"></div>
-  <div class="banner rise"><Plate seed={project.slug} kind={project.data.category} width={1200} height={230} /></div>
-  <article class="article">
-    <div class="meta">
-      <span class="year">{project.data.year}</span>
-      <span class="sep" aria-hidden="true">&middot;</span>
-      <span class="role">{project.data.role}</span>
-      <span class="tag">{categoryLabels[project.data.category]}</span>
+  <header class="detail-head rise">
+    <div>
+      <div class="meta">
+        <span class="year">{project.data.year}</span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span class="role">{project.data.role}</span>
+        <span class="tag">{categoryLabels[project.data.category]}</span>
+      </div>
+      <h1 class="display title">{project.data.title}</h1>
+      <p class="blurb">{project.data.blurb}</p>
+      {project.data.stack.length > 0 && (
+        <ul class="chips stack" aria-label="Stack">
+          {project.data.stack.map((s) => <li>{s}</li>)}
+        </ul>
+      )}
     </div>
-    <h1 class="display title">{project.data.title}</h1>
-    <p class="blurb">{project.data.blurb}</p>
-
-    {project.data.stack.length > 0 && (
-      <ul class="stack" aria-label="Stack">
-        {project.data.stack.map((s) => <li>{s}</li>)}
-      </ul>
-    )}
-
+    <Plate seed={project.slug} kind={project.data.category} width={400} height={300} />
+  </header>
+  <div class="detail-body">
+  <aside class="detail-aside"><a class="back" href="/projects/">&#8592; All projects</a></aside>
+  <article class="article">
     {(project.slug === 'openquire' || project.slug === 'ruster') && <div class="detail-preview"><ProjectPreview kind={project.slug} /></div>}
 
     <div class="prose">
@@ -55,35 +59,26 @@ const categoryLabels: Record<string, string> = {
       </p>
     )}
 
-    <a class="back" href="/projects/">&#8592; All projects</a>
   </article>
+  </div>
 </BaseLayout>
 
 <style>
-  .detail-preview { margin-block: 2.5rem; }
+  .detail-preview { margin-bottom: 2.5rem; }
   .article { max-width: var(--measure); }
-  .banner { margin-block: var(--space-3) var(--space-4); }
-  @media (max-width: 700px) { .banner :global(.plate) { aspect-ratio: 16 / 7 !important; } }
   .meta {
     font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-muted);
     display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: var(--space-2);
   }
   .sep { color: var(--rule); }
   .tag {
-    margin-left: auto; font-size: 0.625rem; letter-spacing: 0.1em;
+    margin-left: .75rem; font-size: 0.625rem; letter-spacing: 0.1em;
     text-transform: uppercase; color: var(--cobalt);
   }
-  .title { font-size: clamp(2.4rem, 6vw, 4rem); margin-top: 10px; }
+  .title { --display-opsz: 56; font-size: clamp(2.2rem, 5vw, 3.75rem); margin-top: 10px; }
   .blurb { font-size: 1.0625rem; color: var(--ink-muted); line-height: 1.6; margin-top: var(--space-2); max-width: 60ch; }
-  .stack {
-    list-style: none; padding: 0; margin-top: var(--space-3);
-    display: flex; flex-wrap: wrap; gap: 6px;
-  }
-  .stack li {
-    font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-muted);
-    background: var(--paper-panel); padding: 3px 9px;
-  }
-  .prose { margin-top: var(--space-5); }
+  .stack { margin-top: var(--space-3); }
+  .prose { margin-top: 0; }
   .prose :global(p) { margin-bottom: var(--space-2); }
   .prose :global(h2) { font-family: var(--font-display); font-weight: 500; font-size: 1.4rem; line-height: 1.2; margin: var(--space-4) 0 var(--space-1); }
   .prose :global(h3) { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; line-height: 1.25; margin: var(--space-3) 0 var(--space-1); }
@@ -104,7 +99,7 @@ const categoryLabels: Record<string, string> = {
   }
   .links a span { font-size: 0.85em; }
   .links a:hover { color: var(--cobalt-deep); text-decoration: underline; text-underline-offset: 3px; }
-  .back { display: inline-block; margin-top: var(--space-6); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--cobalt); text-decoration: none; }
+  .back { display: inline-block; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--cobalt); text-decoration: none; }
   .back:hover { text-decoration: underline; }
   @media (max-width: 620px) {
     .tag { margin-left: 0; }

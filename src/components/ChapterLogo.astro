@@ -13,7 +13,12 @@ const logo = logos[slug];
 ---
 {logo && <div class:list={['chapter-logo', { large, color: logo.color, wide: logo.width / logo.height > 1.5 }]}><img src={logo.src} alt={`${logo.name} logo`} width={logo.width} height={logo.height} loading="eager" /></div>}
 <style>
-.chapter-logo { display:flex;align-items:center;min-height:52px;margin-block:1rem;max-width:100%; }.chapter-logo img { width:auto;height:42px;max-width:100%;object-fit:contain;object-position:left center; }.chapter-logo.wide img { width:140px;height:42px; }.chapter-logo.large { min-height:74px;margin-block:1.5rem 0; }.large img { height:64px; }.large.wide img { width:200px;height:64px; }.color img { background:#fff;padding:4px; }
-:global(:root[data-theme="dark"]:not([data-retro="on"])) .chapter-logo:not(.color) img { filter:invert(1); }
-@media(prefers-color-scheme:dark) { :global(:root:not([data-theme]):not([data-retro="on"])) .chapter-logo:not(.color) img { filter:invert(1); } }
+/* Every logo is rendered in one ink so six different brand palettes do not fight the page.
+   Blending drops the white box that raster logos would otherwise carry. */
+.chapter-logo { display:flex;align-items:center;min-height:52px;margin-block:1rem;max-width:100%; }
+.chapter-logo img { width:auto;height:40px;max-width:100%;object-fit:contain;object-position:left center;filter:grayscale(1) contrast(1.2);mix-blend-mode:multiply;opacity:.88; }
+.chapter-logo.wide img { width:132px;height:40px; }
+.chapter-logo.large { min-height:74px;margin-block:1.5rem 0; }.large img { height:60px; }.large.wide img { width:190px;height:60px; }
+:global(:root[data-theme="dark"]) .chapter-logo img, :global(:root[data-retro="on"]) .chapter-logo img { filter:grayscale(1) invert(1) contrast(1.2);mix-blend-mode:screen; }
+@media(prefers-color-scheme:dark) { :global(:root:not([data-theme])) .chapter-logo img { filter:grayscale(1) invert(1) contrast(1.2);mix-blend-mode:screen; } }
 </style>

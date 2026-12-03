@@ -5,9 +5,11 @@
   const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal], .section-grid, .project-list > li, .page-intro, .timeline-item'));
   const animations = new Set<Animation>();
   const observer = new IntersectionObserver(entries => {
+    let order = 0;
     for (const entry of entries) if (entry.isIntersecting) {
       if (!reduced.matches && !document.documentElement.dataset.retro) {
-        const animation = (entry.target as HTMLElement).animate([{ opacity: .15, transform: 'translateY(22px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 650, easing: 'cubic-bezier(.2,.65,.3,1)' });
+        // Items entering in the same frame (a row of cards) follow one another instead of popping together.
+        const animation = (entry.target as HTMLElement).animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 700, delay: Math.min(order++, 5) * 80, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.2,1)' });
         animations.add(animation); animation.finished.then(() => animations.delete(animation)).catch(() => {});
       }
       observer.unobserve(entry.target);

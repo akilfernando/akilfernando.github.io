@@ -24,30 +24,36 @@ const fmt = (d: Date) =>
 >
   <p class="eyebrow">Blog</p>
   <div class="wayrule"></div>
-  <div class="banner rise"><Plate seed={post.slug} kind={blogMotif(post.data.tags)} width={1200} height={230} /></div>
+  <header class="detail-head rise">
+    <div>
+      <p class="date">{fmt(post.data.date)}</p>
+      <h1 class="display title">{post.data.title}</h1>
+      <p class="blurb">{post.data.description}</p>
+      {post.data.tags.length > 0 && (
+        <ul class="chips tags" aria-label="Tags">
+          {post.data.tags.map((t) => <li>{t}</li>)}
+        </ul>
+      )}
+    </div>
+    <Plate seed={post.slug} kind={blogMotif(post.data.tags)} width={400} height={300} />
+  </header>
+  <div class="detail-body">
+  <aside class="detail-aside"><a class="back" href="/blog/">&#8592; All posts</a></aside>
   <article class="article">
-    <p class="date">{fmt(post.data.date)}</p>
-    <h1 class="display title">{post.data.title}</h1>
-    {post.data.tags.length > 0 && (
-      <ul class="chips tags" aria-label="Tags">
-        {post.data.tags.map((t) => <li>{t}</li>)}
-      </ul>
-    )}
     <div class="prose">
       <Content />
     </div>
-    <a class="back" href="/blog/">&#8592; All posts</a>
   </article>
+  </div>
 </BaseLayout>
 
 <style>
   .article { max-width: var(--measure); }
-  .banner { margin-block: var(--space-3) var(--space-4); }
-  @media (max-width: 700px) { .banner :global(.plate) { aspect-ratio: 16 / 7 !important; } }
   .date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-muted); margin-top: var(--space-2); }
-  .title { font-size: clamp(2.4rem, 6vw, 4rem); margin-top: 10px; }
+  .title { --display-opsz: 56; font-size: clamp(2.2rem, 5vw, 3.75rem); margin-top: 10px; }
   .tags { margin-top: var(--space-3); }
-  .prose { margin-top: var(--space-4); }
+  .prose { margin-top: 0; }
+  .blurb { font-size: 1.0625rem; color: var(--ink-muted); line-height: 1.6; margin-top: var(--space-2); max-width: 60ch; }
   .prose :global(p) { margin-bottom: var(--space-2); }
   /* magazine drop cap on the opening paragraph */
   .prose :global(> p:first-of-type::first-letter) {

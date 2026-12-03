@@ -1,21 +1,28 @@
 ---
-// A real photograph of the place each chapter happened in.
-// Cards show it in one ink so six different photos sit together; it returns to colour on hover and on the chapter page.
+// The picture for a chapter: a real photograph of the place where there is a good one, and the organisation's logo where there is not.
+// Cards show photos in one ink so they sit with the logos; a photo returns to colour on hover and on the chapter page.
 import { chapterPhotos } from '../data/chapterPhotos';
+import { chapterLogos } from '../data/chapterLogos';
 interface Props { kind: string; credit?: boolean }
 const { kind, credit = false } = Astro.props;
 const photo = chapterPhotos[kind];
+const logo = chapterLogos[kind];
 ---
-{photo && <figure class:list={['chapter-photo', { full: credit }]}>
+{photo ? <figure class:list={['chapter-photo', { full: credit }]}>
   <div class="plate chapter-scene"><img src={`/chapters/${kind}.webp`} alt={photo.label} width="1500" height="900" loading="lazy" decoding="async" /></div>
   {credit && <figcaption>{photo.label}. Photo by <a href={photo.source} rel="noopener">{photo.author}</a>, {photo.licenceUrl ? <a href={photo.licenceUrl} rel="noopener license">{photo.licence}</a> : photo.licence}.</figcaption>}
-</figure>}
+</figure> : logo && <div class="plate chapter-scene logo-scene"><img src={logo.src} alt={`${logo.name} logo`} width={logo.width} height={logo.height} loading="eager" /></div>}
 <style>
 .chapter-photo { margin: 0; }
 .chapter-scene { aspect-ratio: 5 / 3; background-image: none; }
-.chapter-scene img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); transition: filter .6s var(--ease), transform .8s var(--ease); }
-.full .chapter-scene img { filter: none; }
-:global(.plate-hover:hover) .chapter-scene img, :global(.plate-hover:focus-visible) .chapter-scene img { filter: none; transform: scale(1.045); }
+.chapter-photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); transition: filter .6s var(--ease), transform .8s var(--ease); }
+.full img { filter: none; }
+:global(.plate-hover:hover) .chapter-photo img, :global(.plate-hover:focus-visible) .chapter-photo img { filter: none; transform: scale(1.045); }
+.logo-scene { display: grid; place-items: center; }
+.logo-scene img { width: auto; height: auto; max-width: 46%; max-height: 42%; min-height: 30%; object-fit: contain; filter: grayscale(1) contrast(1.2); mix-blend-mode: multiply; opacity: .9; transition: transform .8s var(--ease); }
+:global(.plate-hover:hover) .logo-scene img, :global(.plate-hover:focus-visible) .logo-scene img { transform: scale(1.06); }
+:global(:root[data-theme="dark"]) .logo-scene img, :global(:root[data-retro="on"]) .logo-scene img { filter: grayscale(1) invert(1) contrast(1.2); mix-blend-mode: screen; }
+@media (prefers-color-scheme: dark) { :global(:root:not([data-theme])) .logo-scene img { filter: grayscale(1) invert(1) contrast(1.2); mix-blend-mode: screen; } }
 figcaption { margin-top: .7rem; font: .62rem/1.6 var(--font-mono); color: var(--ink-muted); }
 figcaption a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .chapter-scene img { transition: none; } }

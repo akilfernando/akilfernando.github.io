@@ -1,7 +1,9 @@
 # Chapter photo sources
 
-All files were retrieved from Wikimedia Commons on 2026-12-03, cropped to 5:3 and resized to 1500 x 900.
-Cards display them in greyscale through CSS; the files themselves are in their original colours.
+`ubisoft-halifax.webp` is Akil's own photo from his co-op.
+The others are from Wikimedia Commons, as listed below.
+
+The Commons files were retrieved from Wikimedia Commons on 2026-12-03, cropped to 5:3 and resized to 1500 x 900.
 
 - `dalhousie.webp`: "Goldberg Computer Science Building, Dalhousie University" by Ryan Sharpe, CC BY-SA 4.0.
   https://commons.wikimedia.org/wiki/File:Goldberg_Computer_Science_Building,_Dalhousie_University_%E2%80%93_Halifax,_NS_%E2%80%93_(2018-08-26).jpg

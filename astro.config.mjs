@@ -9,6 +9,8 @@ export default defineConfig({
   site: 'https://akilfernando.dev',
   base: '/',
   integrations: [mdx(), sitemap()],
+  // Rot Engine was published here as Ruster first. Keep the old address working.
+  redirects: { '/projects/ruster': '/projects/rot-engine' },
   markdown: {
     rehypePlugins: [rehypeExternalLinks],
     // 'css-variables' theme lets us map syntax colors onto the palette

@@ -1,9 +1,19 @@
 ---
-interface Props { kind: 'openquire' | 'ruster' }
+interface Props { kind: 'openquire' | 'rot-engine' }
 const { kind } = Astro.props;
+const boxes = [
+  { name: 'island start', x: 10, y: 140, w: 110, d: 90, h: 16, z: 8 },
+  { name: 'island mid', x: 130, y: 78, w: 92, d: 70, h: 16, z: 34 },
+  { name: 'island goal', x: 38, y: 0, w: 84, d: 60, h: 16, z: 62 },
+  { name: 'ferry', x: 128, y: 168, w: 34, d: 30, h: 8, z: 18 },
+  { name: 'runner', x: 56, y: 176, w: 14, d: 14, h: 30, z: 24 },
+  { name: 'pole', x: 102, y: 12, w: 3, d: 3, h: 36, z: 78 },
+];
+const coins = [{ x: 150, y: 112, z: 56 }, { x: 176, y: 112, z: 56 }, { x: 202, y: 112, z: 56 }, { x: 62, y: 32, z: 84 }];
+const isRot = kind === 'rot-engine';
 ---
-<figure aria-label={kind === 'openquire' ? 'OpenQuire document tools' : 'Ruster scene'} class:list={['project-preview', kind]} data-preview={kind}>
-  <div class="window-bar"><span class="window-dots" aria-hidden="true">● ● ●</span><span>{kind === 'openquire' ? 'OpenQuire / document tools' : 'Ruster / scene tools'}</span></div>
+<figure aria-label={kind === 'openquire' ? 'OpenQuire document tools' : 'A small Rot Engine scene you can play'} class:list={['project-preview', kind]} data-preview={kind}>
+  <div class="window-bar"><span class="window-dots" aria-hidden="true">● ● ●</span>{isRot && <img class="brand-mark" src="/projects/rot-engine/rot-mushroom.png" alt="" width="16" height="16" />}<span>{kind === 'openquire' ? 'OpenQuire / document tools' : 'Rot Engine / editor'}</span></div>
   {kind === 'openquire' ? <>
     <div class="document-desk">
       <div class="document-rail" aria-hidden="true"><span>01</span><div></div><span>02</span><div></div></div>
@@ -11,7 +21,17 @@ const { kind } = Astro.props;
     </div>
     <div class="word-tools"><div class="tool-buttons" role="group" aria-label="Preview document tools"><button type="button" data-word-tool="highlight"><span>Highlight</span></button><button type="button" data-word-tool="redact"><span>Redact</span></button><button type="button" data-word-tool="underline"><span>Underline</span></button></div></div>
   </> : <>
-    <div class="scene-desk"><div class="scene-label" aria-hidden="true">PERSPECTIVE <span>X / Y / Z</span></div><div class="scene-stage" aria-hidden="true"><div class="scene-world"><div class="floor"></div>{[0,1,2].map(i => <div class={`cube cube-${i}`}><i class="face front"></i><i class="face back"></i><i class="face right"></i><i class="face left"></i><i class="face top"></i><i class="face bottom"></i></div>)}</div></div><div class="scene-origin" aria-hidden="true">+ <span>Scene origin</span></div></div>
+    <div class="scene-desk">
+      <div class="scene-label" aria-hidden="true"><span><b class="when-edit">SCENE / Edit mode</b><b class="when-play">GAME / Playing</b></span><span>X / Y / Z</span></div>
+      <div class="hud when-play" aria-hidden="true">Coins 0 / {coins.length} <span>♥ ♥ ♥</span></div>
+      <div class="scene-stage" aria-hidden="true"><div class="scene-world">
+        <div class="floor"></div>
+        {boxes.map(b => <div class={`box ${b.name}`} style={`--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--h:${b.h}px;--z:${b.z}px`}><i class="top"></i><i class="south"></i><i class="north"></i><i class="east"></i><i class="west"></i></div>)}
+        {coins.map((c, i) => <div class="coin" style={`--x:${c.x}px;--y:${c.y}px;--z:${c.z}px;--i:${i}`}><i></i></div>)}
+        <div class="flag"></div>
+      </div></div>
+    </div>
+    <div class="play-bar"><button type="button" data-rot-play aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="when-edit">Play</span><span class="when-play">Stop</span></button><p aria-hidden="true"><span class="when-edit">A small scene in edit mode. Scroll to orbit it.</span><span class="when-play">Coins spin, the ferry runs, the runner jumps.</span></p></div>
   </>}
 </figure>
 <script>
@@ -24,6 +44,13 @@ const { kind } = Astro.props;
       button.addEventListener('pointerleave', () => { if (document.activeElement !== button) delete preview.dataset.tool; });
       button.addEventListener('blur', () => { delete preview.dataset.tool; });
     }
+  }
+  for (const preview of document.querySelectorAll<HTMLElement>('[data-preview="rot-engine"]')) {
+    const button = preview.querySelector<HTMLButtonElement>('[data-rot-play]');
+    button?.addEventListener('click', () => {
+      const playing = preview.toggleAttribute('data-playing');
+      button.setAttribute('aria-pressed', String(playing));
+    });
   }
 </script>
 <style>
@@ -38,12 +65,49 @@ const { kind } = Astro.props;
 [data-tool="highlight"] .marked { background: color-mix(in srgb, var(--spark) 32%, transparent); }[data-tool="highlight"] .margin-note { opacity: 1; transform: none; }[data-tool="redact"] .private-text { background: var(--ink); color: var(--ink); user-select: none; }
 .tool-buttons { display: flex; gap: .25rem; }button { font: .7rem var(--font-mono); border: 1px solid var(--rule); background: var(--paper); min-height: 44px; padding: .5rem .8rem; cursor: pointer; }button:hover { border-color: var(--accent); }
 
-.scene-desk { position: relative; height: 390px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%,var(--accent-tint),transparent 75%); }.scene-label { display: flex; justify-content: space-between; padding: 1.5rem; font: .6rem var(--font-mono); color: var(--ink-muted); }.scene-stage { perspective: 700px; position: absolute; inset: 0; display: grid; place-items: center; }.scene-world { width: 240px; height: 240px; position: relative; transform-style: preserve-3d; transform: translateX(var(--camera-x, 0px)) rotateX(var(--camera-tilt, 58deg)) rotateZ(var(--orbit)) scale(var(--camera-scale, 1)); }.floor { position: absolute; inset: -70px; background-image: linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px); background-size: 30px 30px; border: 1px solid var(--rule); }.cube { --size: 64px; position: absolute; width: var(--size); height: var(--size); transform-style: preserve-3d; }.cube-0 { left: 20px; top: 85px; transform: translateZ(32px); }.cube-1 { left: 120px; top: 30px; transform: translateZ(48px); --size: 96px; }.cube-2 { left: 145px; top: 165px; transform: translateZ(22px); --size: 44px; }.face { position: absolute; inset: 0; border: 1px solid var(--accent-deep); background: var(--accent); opacity: .9; }.front { transform: rotateX(90deg) translateZ(calc(var(--size)/2)); }.back { transform: rotateX(-90deg) translateZ(calc(var(--size)/2)); filter: brightness(.75); }.right { transform: rotateY(90deg) translateZ(calc(var(--size)/2)); filter: brightness(.8); }.left { transform: rotateY(-90deg) translateZ(calc(var(--size)/2)); }.top { transform: translateZ(calc(var(--size)/2)); background: var(--accent-tint); }.bottom { transform: translateZ(calc(var(--size)/-2)); }.scene-origin { position: absolute; bottom: 1.5rem; left: 1.5rem; font: .8rem var(--font-mono); color: var(--accent); }.scene-origin span { margin-left: .5rem; font-size: .6rem; }
+.scene-desk { position: relative; height: 390px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%,var(--accent-tint),transparent 75%); transition: background-color var(--dur) var(--ease); }
+[data-playing] .scene-desk { background-color: color-mix(in srgb, var(--spark-tint) 45%, transparent); }
+.scene-label { display: flex; justify-content: space-between; padding: 1.5rem; font: .6rem var(--font-mono); color: var(--ink-muted); }.scene-label b { font-weight: 400; }
+.when-play, [data-playing] .when-edit { display: none; }[data-playing] .when-play { display: revert; }
+.hud { position: absolute; left: 1.5rem; top: 3.4rem; z-index: 1; padding: .45rem .7rem; background: var(--ink); color: var(--paper); font: .65rem var(--font-mono); }[data-playing] .hud { display: block; }.hud span { color: var(--spark); margin-left: .6rem; letter-spacing: .1em; }
+.scene-stage { perspective: 700px; position: absolute; inset: 0; display: grid; place-items: center; }
+.scene-world { width: 240px; height: 240px; position: relative; transform-style: preserve-3d; transform: translateX(var(--camera-x, 0px)) rotateX(var(--camera-tilt, 58deg)) rotateZ(var(--orbit)) scale(calc(var(--camera-scale, 1) * 1.3)); }
+.floor { position: absolute; inset: -70px; background-image: linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px); background-size: 30px 30px; border: 1px solid var(--rule); }
+/* A box is a footprint on the ground plane (x, y, w, d) raised to z, with a lid and four walls of height h. */
+.box { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--d); transform-style: preserve-3d; transform: translateZ(var(--z)); }
+.box i { position: absolute; background: var(--accent); border: 1px solid var(--accent-deep); backface-visibility: hidden; }
+.box .top { inset: 0; transform: translateZ(var(--h)); background: var(--paper); backface-visibility: visible; }
+.box .south { left: 0; bottom: 0; width: 100%; height: var(--h); transform-origin: bottom; transform: rotateX(-90deg); }
+.box .north { left: 0; top: 0; width: 100%; height: var(--h); transform-origin: top; transform: rotateX(90deg); filter: brightness(.8); backface-visibility: visible; }
+.box .east { right: 0; top: 0; width: var(--h); height: 100%; transform-origin: right; transform: rotateY(90deg); filter: brightness(.85); backface-visibility: visible; }
+.box .west { left: 0; top: 0; width: var(--h); height: 100%; transform-origin: left; transform: rotateY(-90deg); filter: brightness(.7); backface-visibility: visible; }
+.box .south { backface-visibility: visible; }
+.ferry .top { background: var(--accent-tint); }
+.runner i { background: var(--ink); border-color: var(--ink); }.runner .top { background: var(--spark); border-color: var(--spark); }
+.runner { outline: 1px dashed transparent; }:not([data-playing]) > .scene-desk .runner .top { box-shadow: 0 0 0 3px color-mix(in srgb, var(--spark) 35%, transparent); }
+.coin { position: absolute; left: var(--x); top: var(--y); width: 14px; height: 14px; transform-style: preserve-3d; transform-origin: bottom; transform: translateZ(var(--z)) rotateX(-90deg); }
+.coin i { position: absolute; inset: 0; border-radius: 50%; background: var(--spark); border: 1px solid color-mix(in srgb, var(--spark) 70%, var(--ink)); }
+.flag { position: absolute; left: 105px; top: 13px; width: 24px; height: 15px; background: var(--spark); clip-path: polygon(0 0, 100% 50%, 0 100%); transform-origin: bottom; transform: translateZ(99px) rotateX(-90deg); }
+[data-playing] .coin i { animation: rot-coin 1.5s linear infinite; animation-delay: calc(var(--i) * -.3s); }
+[data-playing] .ferry { animation: rot-ferry 2.6s ease-in-out infinite alternate; }
+[data-playing] .runner { animation: rot-hop .9s cubic-bezier(.3, 0, .3, 1) infinite; }
+[data-playing] .flag { animation: rot-flag 1.2s ease-in-out infinite alternate; }
+@keyframes rot-coin { to { transform: rotateY(360deg); } }
+@keyframes rot-ferry { to { translate: 0 -34px 16px; } }
+@keyframes rot-hop { 0%, 100% { translate: 0 0 0; } 45% { translate: 0 -6px 26px; } }
+@keyframes rot-flag { to { clip-path: polygon(0 8%, 92% 50%, 0 92%); } }
+.play-bar { display: flex; align-items: center; gap: 1.5rem; border-top: 1px solid var(--rule); padding: 1rem 1.2rem; }
+.play-bar button { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; padding: .5rem 1.2rem .5rem 1rem; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); font: 400 clamp(1rem,2vw,1.3rem) var(--font-display); cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.play-bar button:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+[data-playing] .play-bar button { background: var(--spark); border-color: var(--spark); }
+.play-icon { width: 0; height: 0; border-left: .65em solid currentColor; border-block: .42em solid transparent; }[data-playing] .play-icon { width: .7em; height: .7em; border: 0; background: currentColor; }
+.play-bar p { font: .65rem/1.6 var(--font-mono); color: var(--ink-muted); }
+.brand-mark { width: 16px; height: 16px; object-fit: contain; }
 @media(max-width:600px) { .document-desk { padding: 1.5rem; gap: .75rem; min-height: 350px; }.document-sheet { padding: 1.3rem; }.document-rail { width: 24px; }.tool-buttons { width: 100%; }.tool-buttons button { flex: 1; }.scene-desk { height: 350px; }.window-bar { gap: .7rem; padding: .9rem; } }
 </style>
 
 <style>
 .word-tools { border-top: 1px solid var(--rule); padding: 1rem 1.2rem; }.word-tools .tool-buttons { gap: .75rem; }.word-tools button { border: 0; padding: .5rem .4rem; background: transparent; font: 400 clamp(1rem,2vw,1.4rem) var(--font-display); flex: 1; }.word-tools button span { position: relative; display: inline-block; padding: .1rem .12rem; }.word-tools button span::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.7,.3,1); }.word-tools button[data-word-tool="highlight"] span::after { background: color-mix(in srgb, var(--spark) 32%, transparent); inset: 40% -.1rem 0; }.word-tools button[data-word-tool="underline"] span::after { inset: auto 0 0; height: 2px; background: var(--accent); }.word-tools button:hover span::after,.word-tools button:focus span::after { transform: scaleX(1); }
 [data-tool="underline"] .marked { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-@media(prefers-reduced-motion:reduce) { .scene-world { transform: rotateX(58deg) rotateZ(-25deg) !important; } }
+@media(prefers-reduced-motion:reduce) { .scene-world { transform: rotateX(58deg) rotateZ(-25deg) !important; } [data-playing] .coin i, [data-playing] .ferry, [data-playing] .runner, [data-playing] .flag { animation: none; } }
 </style>

@@ -45,7 +45,7 @@ const categoryLabels: Record<string, string> = {
   <div class="detail-body">
   <aside class="detail-aside"><a class="back" href="/projects/">&#8592; All projects</a></aside>
   <article class="article">
-    {(project.slug === 'openquire' || project.slug === 'ruster') && <div class="detail-preview"><ProjectPreview kind={project.slug} /></div>}
+    {(project.slug === 'openquire' || project.slug === 'rot-engine') && <div class="detail-preview"><ProjectPreview kind={project.slug} /></div>}
 
     <div class="prose">
       <Content />
@@ -80,6 +80,7 @@ const categoryLabels: Record<string, string> = {
   .stack { margin-top: var(--space-3); }
   .prose { margin-top: 0; }
   .prose :global(p) { margin-bottom: var(--space-2); }
+  .prose :global(img) { width: 100%; height: auto; margin-block: var(--space-3); border: 1px solid var(--rule); }
   .prose :global(h2) { font-family: var(--font-display); font-weight: 500; font-size: 1.4rem; line-height: 1.2; margin: var(--space-4) 0 var(--space-1); }
   .prose :global(h3) { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; line-height: 1.25; margin: var(--space-3) 0 var(--space-1); }
   .prose :global(a) { color: var(--cobalt); text-underline-offset: 3px; }

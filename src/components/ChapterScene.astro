@@ -1,61 +1,22 @@
 ---
-// One drawing per chapter, in the same line-art language as Plate.astro:
-// shared frame, one stroke weight, solid accent fills, and a single warm mark.
-interface Props { kind: string }
-const { kind } = Astro.props;
-const fold = { top: [[70, 210], [185, 140], [290, 180], [405, 85], [530, 120]], bottom: [[70, 300], [185, 230], [290, 270], [405, 175], [530, 210]] };
-const nodes = [[300, 200], [150, 110], [450, 110], [150, 290], [450, 290]];
+// A real photograph of the place each chapter happened in.
+// Cards show it in one ink so six different photos sit together; it returns to colour on hover and on the chapter page.
+import { chapterPhotos } from '../data/chapterPhotos';
+interface Props { kind: string; credit?: boolean }
+const { kind, credit = false } = Astro.props;
+const photo = chapterPhotos[kind];
 ---
-<div class={`plate chapter-scene scene-${kind}`} data-chapter-scene aria-hidden="true">
-  <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" focusable="false">
-    {kind === 'universal-college-lanka' ? <>
-      {[0, 1, 2, 3, 4, 5].map(i => <g style={`--layer:${i}`} class="scene-layer"><path class={i % 2 ? 'pl-bg' : 'pl-solid'} d={`M${138 + i * 56} 300V${110 + (i % 3) * 26}h38V300Z`} /><path class={i % 2 ? 'pl-line' : 'pl-cut'} d={`M${146 + i * 56} 272h22M${146 + i * 56} ${132 + (i % 3) * 26}h22`} /></g>)}
-      <path class="pl-line" d="M96 300H504" /><circle class="pl-spark scene-sun" cx="478" cy="92" r="20" />
-    </> : kind === 'dalhousie' ? <>
-      {[0, 1, 2, 3].map(i => <path class={`scene-layer ${i % 2 ? 'pl-bg' : 'pl-solid'}`} style={`--layer:${i}`} d={`M${fold.top[i]} L${fold.top[i + 1]} L${fold.bottom[i + 1]} L${fold.bottom[i]}Z`} />)}
-      <path class="pl-line" d="M70 330H530" stroke-dasharray="4 8" />
-      {[1, 2].map(i => <circle class="pl-bg" cx={fold.top[i][0]} cy={fold.top[i][1]} r="8" />)}<circle class="pl-spark" cx="405" cy="85" r="11" />
-    </> : kind === 'ubisoft-halifax' ? <>
-      <path class="pl-hair" d="M300 60V340M150 200H450" /><circle class="pl-line" cx="300" cy="200" r="96" stroke-dasharray="2 8" />
-      <g class="camera-frame"><path class="pl-line" d="M100 135V85H175M425 85H500V135M500 265V315H425M175 315H100V265" /></g>
-      <g class="scene-layer" style="--layer:2"><path class="pl-bg" d="m235 162 65 38v75l-65-37Z" /><path class="pl-line" d="m365 162-65 38v75l65-37Z" /><path class="pl-solid" d="m300 125 65 37-65 38-65-38Z" /></g>
-      <circle class="pl-spark" cx="468" cy="117" r="9" />
-    </> : kind === 'waegwoltic-club' ? <>
-      <path class="pl-spark" d="M160 110V76l44 17Z" />
-      <g class="gate-leaf"><path class="pl-bg" d="M175 255V125H300V255Z" /><path class="pl-line" d="M200 140V245M225 140V245M250 140V245M275 140V245" /></g>
-      <path class="pl-bg" d="M345 255V125H455V255Z" /><path class="pl-line" d="M367 140V245M389 140V245M411 140V245M433 140V245" />
-      <path class="pl-solid" d="M160 265V110h15V265ZM300 265V110h15V265ZM330 265V110h15V265Z" />
-      {[0, 1, 2].map(i => <path class="scene-layer pl-line" style={`--layer:${i}`} d={`M100 ${300 + i * 18}q50-15 100 0t100 0t100 0t100 0`} />)}
-    </> : kind === 'teams-squared' ? <>
-      <g class="scene-trace"><path class="pl-line" d="M300 200 150 110M300 200 450 110M300 200 150 290M300 200 450 290M150 110H450V290H150Z" /></g>
-      {nodes.map(([x, y], i) => <g class="scene-layer" style={`--layer:${i}`}>{i === 0 ? <rect class="pl-solid" x={x - 34} y={y - 34} width="68" height="68" /> : <><rect class="pl-bg" x={x - 23} y={y - 23} width="46" height="46" /><circle class={i === 2 ? 'pl-spark' : 'pl-solid'} cx={x} cy={y} r={i === 2 ? 9 : 5} /></>}</g>)}
-    </> : <>
-      <circle class="pl-spark scene-sun" cx="430" cy="105" r="34" />
-      {[0, 1, 2, 3, 4].map(i => <path class="scene-layer pl-bg" style={`--layer:${i}`} d={`M40 ${300 + i * 14} 190 ${130 + i * 18} 260 ${205 + i * 12} 360 ${80 + i * 24} 560 ${300 + i * 14}V420H40Z`} />)}
-    </>}
-  </svg>
-</div>
+{photo && <figure class:list={['chapter-photo', { full: credit }]}>
+  <div class="plate chapter-scene"><img src={`/chapters/${kind}.webp`} alt={photo.label} width="1500" height="900" loading="lazy" decoding="async" /></div>
+  {credit && <figcaption>{photo.label}. Photo by <a href={photo.source} rel="noopener">{photo.author}</a>, {photo.licenceUrl ? <a href={photo.licenceUrl} rel="noopener license">{photo.licence}</a> : photo.licence}.</figcaption>}
+</figure>}
 <style>
-.chapter-scene { --chapter-progress: .6; aspect-ratio: 3 / 2; }
-.scene-layer { transform: translateY(calc((1 - var(--chapter-progress)) * var(--layer) * 5px)); }
-.scene-trace { stroke-dasharray: 1400; stroke-dashoffset: calc((1 - var(--chapter-progress)) * 950); }
-.camera-frame { transform-origin: center; transform-box: fill-box; transform: rotate(calc((var(--chapter-progress) - .6) * 12deg)); }
-.gate-leaf { transform-origin: 175px 190px; transform: skewY(calc(var(--chapter-progress) * -10deg)); }
-.scene-sun { transform: translateY(calc((1 - var(--chapter-progress)) * 22px)); }
-@media (prefers-reduced-motion: reduce) { .chapter-scene { --chapter-progress: 1 !important; } }
+.chapter-photo { margin: 0; }
+.chapter-scene { aspect-ratio: 5 / 3; background-image: none; }
+.chapter-scene img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); transition: filter .6s var(--ease), transform .8s var(--ease); }
+.full .chapter-scene img { filter: none; }
+:global(.plate-hover:hover) .chapter-scene img, :global(.plate-hover:focus-visible) .chapter-scene img { filter: none; transform: scale(1.045); }
+figcaption { margin-top: .7rem; font: .62rem/1.6 var(--font-mono); color: var(--ink-muted); }
+figcaption a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .chapter-scene img { transition: none; } }
 </style>
-<script>
-  // Each scene settles into place as it scrolls up the viewport.
-  const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter-scene]'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let queued = false;
-  const update = () => {
-    for (const scene of scenes) {
-      const r = scene.getBoundingClientRect();
-      scene.style.setProperty('--chapter-progress', String(reduced.matches ? 1 : Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height) * 1.6))));
-    }
-    queued = false;
-  };
-  const schedule = () => { if (!queued && scenes.length) { queued = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', schedule, { passive: true }); addEventListener('resize', schedule); reduced.addEventListener('change', schedule); update();
-</script>
